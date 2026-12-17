@@ -31,9 +31,9 @@ final class Ruta {
         return k.horario().isEmpty() ? k.datos.semestre : k.datos.semestre + 1;
     }
 
-    /** Clase de estilo del semestre (p1…p6, en ciclo), la misma en la barra y en la retícula. */
+    /** Clase de estilo del semestre (c0…c7, en ciclo), la misma en la barra y en la retícula. */
     static String color(Kardex k, int semestre) {
-        return "p" + (Math.floorMod(semestre - inicio(k), 6) + 1);
+        return "c" + Math.floorMod(semestre - inicio(k), 8);
     }
 
     static Resultado evaluar(Kardex k) {

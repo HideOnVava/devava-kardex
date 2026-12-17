@@ -15,7 +15,8 @@ Tu kardex, la retícula de la carrera y tu horario en una sola ventana. Hecha po
 - **Retícula completa con sus flechas de seriación.** Cada materia muestra si está aprobada
   (con su calificación), en curso, reprobada, disponible o bloqueada. Al pasar el mouse sobre
   una materia se resaltan las flechas que llegan a ella y las que salen de ella.
-- **Promedio, créditos y carga en tiempo real**, con la meta del 60 % marcada en la barra.
+- **Promedio, créditos y carga en tiempo real**, con las metas de 60, 70 y 80 % marcadas en la
+  barra.
 - **Reglas del TecNM:** seriación, 60 % de créditos para especialidad, 70 % para servicio
   social, 80 % + servicio social + complementarias para residencia, carga de 18 a 36 créditos
   (máximo 30 con una materia en repetición, 20 con una en especial y, con dos en especial, solo
@@ -24,9 +25,11 @@ Tu kardex, la retícula de la carrera y tu horario en una sola ventana. Hecha po
   terminarlas.
 - **Varios horarios** (para comparar opciones). Lo que está en el horario activo es lo que
   cursas.
-- **Grupos del ITL:** menú ⋯ → *Actualizar grupos del ITL* baja la oferta vigente de la
+- **Grupos del ITL:** *Opciones* → *Actualizar grupos del ITL* baja la oferta vigente de la
   consulta pública de horarios.
 - **Exportar** la retícula o el horario como PNG.
+- **Modo claro y oscuro.** Abre como esté tu sistema; se cambia con el botón de abajo a la
+  izquierda y recuerda el que elijas.
 
 ## Descargar
 
@@ -55,7 +58,7 @@ En el patio, *Copiar de Principal* vuelve a empezar desde tu avance real.
 
 ## Tus datos
 
-Se guardan en `Documentos/Devava Kardex` (menú ⋯ → *Abrir carpeta de datos*):
+Se guardan en `Documentos/Devava Kardex` (*Opciones* → *Abrir carpeta de datos*):
 
 | Archivo | Qué guarda |
 | --- | --- |

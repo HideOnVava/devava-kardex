@@ -10,14 +10,15 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.transform.Scale;
@@ -32,7 +33,7 @@ import java.util.function.BiConsumer;
 final class HorarioView extends BorderPane {
 
     private static final String[] DIAS = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes"};
-    private static final double COLUMNA_HORA = 52, CABEZA = 32;
+    private static final double COLUMNA_HORA = 60, CABEZA = 42;
     private static final int COLORES = 8;
 
     private final Kardex kardex;
@@ -46,7 +47,7 @@ final class HorarioView extends BorderPane {
         this.kardex = kardex;
         this.alCambiar = alCambiar;
         this.alElegir = alElegir;
-        selector.getStyleClass().addAll("flat", "selector");
+        selector.getStyleClass().addAll("flat", "titulo");
         selector.setMnemonicParsing(false); // "layout_1" se ve con guion bajo
         HBox cabeza = new HBox(selector);
         cabeza.getStyleClass().add("horario-cabeza");
@@ -67,7 +68,7 @@ final class HorarioView extends BorderPane {
     }
 
     private void armarSelector() {
-        selector.setText(kardex.activo() + "  ▾");
+        selector.setText(kardex.activo());
         ToggleGroup grupo = new ToggleGroup();
         List<MenuItem> items = new ArrayList<>();
         for (String nombre : kardex.horarios()) {
@@ -81,21 +82,20 @@ final class HorarioView extends BorderPane {
             });
             items.add(item);
         }
-        MenuItem nuevo = new MenuItem("Nuevo horario…");
-        nuevo.setOnAction(e -> KardexApp.pedirTexto(ventana(), "Nuevo horario", "Nombre:", "Horario " + (kardex.horarios().size() + 1))
-                .ifPresent(n -> aplicar(kardex.nuevoHorario(n))));
-        MenuItem renombrar = new MenuItem("Renombrar…");
-        renombrar.setOnAction(e -> KardexApp.pedirTexto(ventana(), "Renombrar horario", "Nombre:", kardex.activo())
-                .ifPresent(n -> aplicar(kardex.renombrarHorario(n))));
-        MenuItem eliminar = new MenuItem("Eliminar este horario");
-        eliminar.getStyleClass().add("danger");
-        eliminar.setDisable(kardex.horarios().size() < 2);
-        eliminar.setOnAction(e -> {
+        MenuItem nuevo = KardexApp.accion("Nuevo horario…", "mas", () ->
+                KardexApp.pedirTexto(ventana(), "Nuevo horario", "Nombre:", "Horario " + (kardex.horarios().size() + 1))
+                        .ifPresent(n -> aplicar(kardex.nuevoHorario(n))));
+        MenuItem renombrar = KardexApp.accion("Renombrar…", "lapiz", () ->
+                KardexApp.pedirTexto(ventana(), "Renombrar horario", "Nombre:", kardex.activo())
+                        .ifPresent(n -> aplicar(kardex.renombrarHorario(n))));
+        MenuItem eliminar = KardexApp.accion("Eliminar este horario", "basura", () -> {
             if (KardexApp.confirmar(ventana(), "Eliminar horario", "Se elimina «" + kardex.activo() + "». Tu avance no cambia.", "Eliminar", true)) {
                 kardex.eliminarHorario();
                 alCambiar.run();
             }
         });
+        eliminar.getStyleClass().add("danger");
+        eliminar.setDisable(kardex.horarios().size() < 2);
         items.add(new SeparatorMenuItem());
         items.add(nuevo);
         items.add(renombrar);
@@ -132,7 +132,7 @@ final class HorarioView extends BorderPane {
             color++;
         }
         if (!sinGrupo.getChildren().isEmpty()) {
-            Label titulo = new Label("Sin grupo:");
+            Label titulo = new Label("Sin grupo");
             titulo.getStyleClass().add("dato-nombre");
             sinGrupo.getChildren().add(0, titulo);
         }
@@ -147,48 +147,61 @@ final class HorarioView extends BorderPane {
         }
         double dia = (w - COLUMNA_HORA) / DIAS.length, hora = (h - CABEZA) / (hasta - desde);
         for (int d = 0; d < DIAS.length; d++) {
+            double x = COLUMNA_HORA + d * dia;
             Label l = new Label(DIAS[d]);
             l.getStyleClass().add("dia");
             l.setAlignment(Pos.CENTER);
-            colocar(l, COLUMNA_HORA + d * dia, 0, dia, CABEZA);
+            colocar(l, x, 0, dia, CABEZA);
+            linea(x, CABEZA, x, h - 2);
         }
-        for (int hr = desde; hr <= hasta; hr++) {
+        for (int hr = desde; hr < hasta; hr++) {
             double y = CABEZA + (hr - desde) * hora;
-            Line linea = new Line(COLUMNA_HORA, y, w, y);
-            linea.getStyleClass().add("linea");
-            semana.getChildren().add(linea);
-            if (hr < hasta) {
-                Label l = new Label(KardexApp.hora(hr));
-                l.getStyleClass().add("hora");
-                colocar(l, 0, y + 4, COLUMNA_HORA - 10, 16);
-                l.setAlignment(Pos.TOP_RIGHT);
-            }
+            linea(0, y, w - 2, y);
+            Label l = new Label(KardexApp.hora(hr));
+            l.getStyleClass().add("hora");
+            colocar(l, 0, y + 5, COLUMNA_HORA - 10, 16);
+            l.setAlignment(Pos.TOP_RIGHT);
         }
         for (Bloque b : bloques) {
             Kardex.Clase c = b.clase();
             Label nombre = new Label(b.materia().nombre());
             nombre.getStyleClass().add("nombre");
-            nombre.setWrapText(true);
-            nombre.setMinHeight(Region.USE_PREF_SIZE);
             Label detalle = new Label(b.grupo().letra() + (c.aula().isEmpty() ? "" : " · " + c.aula())
                     + " · " + KardexApp.nombrePropio(b.grupo().profesor()));
             detalle.getStyleClass().add("detalle");
-            VBox bloque = new VBox(1, nombre, detalle);
+            Region filo = new Region();
+            filo.getStyleClass().add("filo");
+            VBox textos = new VBox(1, nombre, detalle);
+            HBox.setHgrow(textos, Priority.ALWAYS);
+            HBox bloque = new HBox(filo, textos);
             bloque.getStyleClass().addAll("bloque", "c" + b.color() % COLORES);
             bloque.setOnMouseClicked(e -> alElegir.accept(b.materia(), bloque));
-            double alto = (c.fin() - c.inicio()) * hora - 4;
-            Rectangle recorte = new Rectangle(dia - 6, alto);
-            recorte.setArcWidth(16);
-            recorte.setArcHeight(16);
+            Tooltip.install(bloque, new Tooltip(nombre.getText() + "\n" + detalle.getText()));
+            // En ventanas bajas primero se aprieta el texto y al final queda solo el nombre: nada sale a medias.
+            double alto = (c.fin() - c.inicio()) * hora - 5;
+            nombre.setWrapText(alto > 66);
+            KardexApp.clase(bloque, "apretado", alto < 46);
+            detalle.setVisible(alto > 34);
+            detalle.setManaged(alto > 34);
+            Rectangle recorte = new Rectangle(dia - 7, alto);
+            recorte.setArcWidth(14);
+            recorte.setArcHeight(14);
             bloque.setClip(recorte);
-            colocar(bloque, COLUMNA_HORA + c.dia() * dia + 3, CABEZA + (c.inicio() - desde) * hora + 2, dia - 6, alto);
+            colocar(bloque, COLUMNA_HORA + c.dia() * dia + 4, CABEZA + (c.inicio() - desde) * hora + 3, dia - 7, alto);
         }
         if (kardex.horario().isEmpty()) {
-            Label vacio = new Label("Este horario está vacío. En la retícula, haz clic en una materia y elige un grupo.");
+            Label que = new Label("Este horario está vacío"), como = new Label("En la retícula, haz clic en una materia y elige un grupo.");
+            que.getStyleClass().add("titulo");
+            VBox vacio = new VBox(Iconos.de("horario", 44), que, como);
             vacio.getStyleClass().add("vacio");
-            vacio.setAlignment(Pos.CENTER);
             colocar(vacio, COLUMNA_HORA, CABEZA, w - COLUMNA_HORA, h - CABEZA);
         }
+    }
+
+    private void linea(double x1, double y1, double x2, double y2) {
+        Line l = new Line(Math.round(x1) + 0.5, Math.round(y1) + 0.5, Math.round(x2) + 0.5, Math.round(y2) + 0.5);
+        l.getStyleClass().add("linea");
+        semana.getChildren().add(l);
     }
 
     private void colocar(Region n, double x, double y, double w, double h) {
@@ -204,7 +217,7 @@ final class HorarioView extends BorderPane {
     /** La semana a doble resolución. */
     WritableImage imagen() {
         SnapshotParameters sp = new SnapshotParameters();
-        sp.setFill(Color.web("#F5F5F7"));
+        sp.setFill(getBackground().getFills().get(0).getFill());
         sp.setTransform(new Scale(2, 2));
         return semana.snapshot(sp, null);
     }

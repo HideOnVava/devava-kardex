@@ -1,28 +1,31 @@
 package com.devavaxp.kardex;
 
+import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.SnapshotParameters;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Separator;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleButton;
@@ -43,6 +46,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -69,30 +73,37 @@ public final class KardexApp extends Application {
 
     static final String NOMBRE = "Devava Kardex";
 
-    /** Retícula y horario sobre un kardex: Principal o el patio de juegos. */
-    private record Modo(Kardex kardex, String archivo, boolean patio, ReticulaView reticula, HorarioView horario, StackPane vista) {}
+    /**
+     * Retícula y horario sobre un kardex: Principal o el patio de juegos. {@code mapa}: la misma
+     * retícula sin textos, para la lámina del menú.
+     */
+    private record Modo(Kardex kardex, String archivo, boolean patio, ReticulaView reticula, HorarioView horario,
+                        ReticulaView mapa, StackPane vista) {}
 
     private Almacen almacen;
     private Modo historia, patio, modo;
     private String vista = "reticula";
-    private HBox vistas;
+    private final BooleanProperty oscuro = new SimpleBooleanProperty();
+    private final ToggleGroup vistas = new ToggleGroup();
     private final StackPane raiz = new StackPane();
-    private final VBox menu = new VBox(8);
+    private final HBox menu = new HBox();
     private final BorderPane sesion = new BorderPane();
+    private final StackPane ficha = new StackPane();
     private final Label titulo = new Label();
-    private final Label promedio = new Label(), creditos = new Label(), carga = new Label(), cargaNombre = new Label();
+    private final Label promedio = new Label(), creditos = new Label(), creditosNombre = new Label();
+    private final Label carga = new Label(), cargaNombre = new Label();
     private final Label aviso = new Label();
     private final MenuButton semestre = new MenuButton();
     private final Tooltip cargaAyuda = new Tooltip();
     private final ProgressBar avance = new ProgressBar(0);
     private final PauseTransition borrarAviso = new PauseTransition(Duration.seconds(6));
-    private final MenuItem reiniciar = new MenuItem();
+    private final MenuItem reiniciar = accion("", "reiniciar", this::reiniciar);
 
     /** Barra del patio: la ruta semestre por semestre y en cuál terminarías. */
-    private final HBox tira = new HBox(24);
-    private final FlowPane rutaSemestres = new FlowPane(6, 4);
+    private final HBox tira = new HBox();
+    private final FlowPane rutaSemestres = new FlowPane(6, 6);
     private final Label rutaResumen = new Label(), rutaAviso = new Label();
-    private final MenuButton armar = new MenuButton("Armar ruta  ▾");
+    private final MenuButton armar = new MenuButton("Armar ruta");
 
     /** Capa encima de todo donde flota el panel de la materia elegida. */
     private final Pane capa = new Pane() {
@@ -108,6 +119,7 @@ public final class KardexApp extends Application {
     @Override
     public void start(Stage stage) {
         almacen = new Almacen();
+        oscuro.set(Tema.oscuroAlAbrir());
         Kardex h, p;
         try {
             h = almacen.cargar();
@@ -119,11 +131,17 @@ public final class KardexApp extends Application {
         }
         Scene scene = new Scene(crearUI(h, p, almacen), 1280, 800);
         scene.getStylesheets().add(css());
+        // Lo que se alcanza a ver al abrir o agrandar la ventana es del color del tema, no blanco.
+        scene.fillProperty().bind(raiz.backgroundProperty().map(b -> b.getFills().get(0).getFill()).orElse(Color.WHITE));
         stage.setTitle(NOMBRE);
         stage.getIcons().add(icono(64));
         stage.setScene(scene);
         stage.setMaximized(true);
+        stage.focusedProperty().addListener((o, antes, activa) -> {
+            if (activa) aplicarTema();
+        });
         stage.show();
+        aplicarTema();
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         if (almacen.aviso != null) info(stage, NOMBRE, almacen.aviso);
@@ -139,11 +157,20 @@ public final class KardexApp extends Application {
         patio = modo(p, Almacen.PATIO, true);
         modo = historia;
 
-        sesion.setCenter(new StackPane(historia.vista(), patio.vista()));
-        sesion.setTop(new VBox(barra(), tira()));
+        // El marco (riel y barra) y, adentro, la hoja con la retícula o el horario.
+        BorderPane hoja = new BorderPane(new StackPane(historia.vista(), patio.vista()));
+        hoja.setTop(tira());
+        hoja.getStyleClass().add("hoja");
+        BorderPane contenido = new BorderPane(hoja);
+        contenido.setTop(barra());
+        sesion.setLeft(riel());
+        sesion.setCenter(contenido);
         capa.setPickOnBounds(false);
-        raiz.getChildren().setAll(menu(), sesion, capa);
-        raiz.getStyleClass().add("pantalla");
+        aviso.getStyleClass().add("aviso");
+        aviso.setMouseTransparent(true);
+        aviso.visibleProperty().bind(aviso.textProperty().isNotEmpty());
+        StackPane.setAlignment(aviso, Pos.BOTTOM_CENTER);
+        raiz.getChildren().setAll(menu(), sesion, capa, aviso);
         // Un clic fuera del panel lo cierra (y sigue su camino: si fue en otra materia, la abre).
         raiz.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (panel != null && !(e.getTarget() instanceof Node n && dentroDe(n, panel))) cerrarPanel();
@@ -152,8 +179,30 @@ public final class KardexApp extends Application {
             if (e.getCode() == KeyCode.ESCAPE) cerrarPanel();
         });
         borrarAviso.setOnFinished(e -> aviso.setText(""));
+        oscuro.addListener(o -> aplicarTema());
+        aplicarTema();
+        mostrar(vista);
         volverAlMenu();
         return raiz;
+    }
+
+    private void aplicarTema() {
+        clase(raiz, "oscuro", oscuro.get());
+        if (ventana() == null) return;
+        raiz.applyCss(); // para que el fondo ya sea el del tema nuevo
+        Tema.barraDeTitulo(raiz, oscuro.get());
+    }
+
+    /** Cambia entre claro y oscuro; dice a cuál se cambia. */
+    private Button botonTema(String aClaro, String aOscuro) {
+        Button b = new Button();
+        b.textProperty().bind(Bindings.when(oscuro).then(aClaro).otherwise(aOscuro));
+        b.graphicProperty().bind(Bindings.when(oscuro).then(Iconos.de("sol", 20)).otherwise(Iconos.de("luna", 20)));
+        b.setOnAction(e -> {
+            oscuro.set(!oscuro.get());
+            Tema.recordar(oscuro.get());
+        });
+        return b;
     }
 
     // ------------------------------------------------------------------
@@ -161,50 +210,75 @@ public final class KardexApp extends Application {
     // ------------------------------------------------------------------
 
     /**
-     * Como el menú de un videojuego: el título arriba y las opciones en texto, a la izquierda.
-     * Todo crece con la ventana: la letra base es una fracción de la altura y el CSS usa em.
+     * El nombre arriba y las opciones a la izquierda; a la derecha, una lámina con la retícula de
+     * la opción elegida, sin textos. Todo crece con la ventana: la letra base es una fracción de
+     * la altura y el CSS usa em.
      */
-    private VBox menu() {
+    private HBox menu() {
+        DoubleBinding base = Bindings.createDoubleBinding(() -> Math.max(11, menu.getHeight() / 56), menu.heightProperty());
         ImageView logo = new ImageView(icono(256));
         logo.setSmooth(true);
-        Label nombre = new Label(NOMBRE);
-        nombre.getStyleClass().add("menu-titulo");
-        HBox cabeza = new HBox(logo, nombre);
-        cabeza.getStyleClass().add("menu-cabeza");
-        cabeza.setAlignment(Pos.CENTER_LEFT);
-        VBox opciones = new VBox(
-                opcion("Principal", "", () -> entrar("historia")),
-                opcion("Patio de juegos", "patio", () -> entrar("patio")),
-                opcion("Salir", "salir", Platform::exit));
-        opciones.getStyleClass().add("menu-opciones");
-        menu.getChildren().setAll(cabeza, opciones);
-        menu.getStyleClass().add("menu-inicio");
-        menu.setAlignment(Pos.CENTER_LEFT);
-
-        DoubleBinding base = Bindings.createDoubleBinding(() -> Math.max(12, menu.getHeight() / 52), menu.heightProperty());
-        menu.styleProperty().bind(Bindings.createStringBinding(
-                () -> String.format(Locale.ROOT, "-fx-font-size: %.1fpx;", base.get()), base));
         logo.fitWidthProperty().bind(base.multiply(4.6));
         logo.fitHeightProperty().bind(base.multiply(4.6));
+        Label nombre = new Label(NOMBRE);
+        nombre.getStyleClass().add("menu-titulo");
+        VBox opciones = new VBox(
+                opcion("Principal", "principal", base, () -> entrar("historia")),
+                opcion("Patio de juegos", "patio", base, () -> entrar("patio")),
+                opcion("Salir", "salir", base, Platform::exit));
+        opciones.getStyleClass().add("menu-opciones");
+        VBox centro = new VBox(logo, nombre, opciones);
+        centro.setAlignment(Pos.CENTER_LEFT);
+        Button tema = botonTema("Modo claro", "Modo oscuro");
+        tema.getStyleClass().add("flat");
+        BorderPane columna = new BorderPane(centro);
+        columna.setBottom(tema);
+        columna.getStyleClass().add("menu-columna");
+
+        // El mapa llena el alto de la lámina y se recorta en la orilla derecha.
+        Pane lamina = new Pane(historia.mapa(), patio.mapa()) {
+            @Override
+            protected void layoutChildren() {
+                double alto = getHeight() * 1.04, x = getWidth() * 0.05;
+                for (Node mapa : getChildren()) mapa.resizeRelocate(x, 0, alto * historia.mapa().proporcion(), alto);
+            }
+        };
+        lamina.getStyleClass().add("lamina");
+        Rectangle recorte = new Rectangle();
+        recorte.widthProperty().bind(lamina.widthProperty());
+        recorte.heightProperty().bind(lamina.heightProperty());
+        recorte.arcWidthProperty().bind(base.multiply(2.4));
+        recorte.arcHeightProperty().bind(base.multiply(2.4));
+        lamina.setClip(recorte);
+        lamina.setMinWidth(0);
+        HBox.setHgrow(lamina, Priority.ALWAYS);
+
+        menu.getChildren().setAll(columna, lamina);
+        menu.getStyleClass().add("menu-inicio");
+        menu.styleProperty().bind(Bindings.createStringBinding(
+                () -> String.format(Locale.ROOT, "-fx-font-size: %.1fpx;", base.get()), base));
         return menu;
     }
 
     /**
-     * Una opción del menú. El mouse encima la selecciona (como en un juego), igual que las
-     * flechas; Enter, Espacio o clic la abren. La seleccionada lleva "›" y color.
+     * Una opción del menú. El mouse encima la selecciona, igual que las flechas; Enter, Espacio o
+     * clic la abren. La lámina muestra la retícula de la seleccionada.
      */
-    private Button opcion(String texto, String estilo, Runnable accion) {
-        Label marca = new Label("›");
-        marca.getStyleClass().add("opcion-marca");
-        Button b = new Button(texto, marca);
-        b.getStyleClass().add("opcion");
-        if (!estilo.isEmpty()) b.getStyleClass().add(estilo);
-        b.setMnemonicParsing(false);
+    private Button opcion(String texto, String icono, DoubleBinding base, Runnable accion) {
+        Button b = new Button(texto, Iconos.de(icono, base.multiply(1.9)));
+        b.getStyleClass().addAll("opcion", icono);
+        b.setMaxWidth(Double.MAX_VALUE);
         b.setOnMouseEntered(e -> b.requestFocus());
         b.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER) b.fire();
         });
         b.setOnAction(e -> accion.run());
+        b.focusedProperty().addListener((o, antes, elegida) -> {
+            if (!elegida || icono.equals("salir")) return;
+            clase(menu, "en-patio", icono.equals("patio"));
+            historia.mapa().setVisible(!icono.equals("patio"));
+            patio.mapa().setVisible(icono.equals("patio"));
+        });
         return b;
     }
 
@@ -214,13 +288,24 @@ public final class KardexApp extends Application {
         historia.vista().setVisible(modo == historia);
         patio.vista().setVisible(modo == patio);
         titulo.setText(modo.patio() ? "Patio de juegos" : "Principal");
+        titulo.setTooltip(modo.patio() ? new Tooltip("Pruebas libres: nada de aquí cambia Principal.") : null);
+        ficha.getChildren().setAll(Iconos.de(modo.patio() ? "patio" : "principal", 21));
+        reiniciar.setText(modo.patio() ? "Vaciar el patio…" : "Reiniciar avance…");
+        clase(raiz, "en-patio", modo.patio());
+        tira.setVisible(modo.patio());
+        tira.setManaged(modo.patio());
         menu.setVisible(false);
         sesion.setVisible(true);
+        ((Node) vistas.getSelectedToggle()).requestFocus();
         refrescar();
+        aparecer(sesion);
     }
 
     void volverAlMenu() {
         cerrarPanel();
+        clase(raiz, "en-patio", false);
+        historia.mapa().refrescar();
+        patio.mapa().refrescar();
         sesion.setVisible(false);
         menu.setVisible(true);
         // La primera opción queda seleccionada: Enter entra directo.
@@ -233,34 +318,64 @@ public final class KardexApp extends Application {
     }
 
     private Modo modo(Kardex k, String archivo, boolean esPatio) {
-        ReticulaView r = new ReticulaView(k, esPatio, this::abrir);
+        ReticulaView r = new ReticulaView(k, esPatio, this::abrir), mapa = new ReticulaView(k, false, (m, n) -> { });
         HorarioView h = new HorarioView(k, this::cambio, this::abrir);
-        h.setVisible(false);
-        return new Modo(k, archivo, esPatio, r, h, new StackPane(r, h));
+        mapa.getStyleClass().add("mapa");
+        mapa.setMouseTransparent(true);
+        return new Modo(k, archivo, esPatio, r, h, mapa, new StackPane(r, h));
     }
 
-    private HBox barra() {
-        Button alMenu = new Button("←  Menú");
-        alMenu.getStyleClass().add("flat");
+    /** A la izquierda: volver al menú, las dos vistas y, abajo, el tema y las opciones. */
+    private VBox riel() {
+        Button alMenu = new Button("Menú", Iconos.de("menu", 20));
         alMenu.setOnAction(e -> volverAlMenu());
-        titulo.getStyleClass().add("titulo-sesion");
-        HBox seccion = new HBox(10, alMenu, titulo);
-        seccion.setAlignment(Pos.CENTER_LEFT);
-        vistas = segmentado("reticula", this::mostrar, new String[][]{{"reticula", "Retícula"}, {"horario", "Horario"}});
+        Region relleno = new Region();
+        VBox.setVgrow(relleno, Priority.ALWAYS);
 
-        // Barra de créditos con una marca en el 60 % (materias de especialidad).
-        avance.getStyleClass().add("thin-bar");
-        Region marca = new Region();
-        marca.getStyleClass().add("marca");
-        Pane barraCreditos = new Pane(avance, marca);
-        barraCreditos.setPrefSize(150, 6);
-        barraCreditos.setMaxHeight(6);
+        MenuItem sync = accion("Actualizar grupos del ITL", "actualizar", () -> { });
+        sync.setOnAction(e -> actualizarGrupos(sync));
+        reiniciar.getStyleClass().add("danger");
+        MenuButton opciones = new MenuButton("Opciones", Iconos.de("opciones", 20), sync,
+                accion("Exportar imagen…", "imagen", this::exportar),
+                accion("Abrir carpeta de datos", "carpeta", () -> getHostServices().showDocument(almacen.carpeta.toUri().toString())),
+                new SeparatorMenuItem(), reiniciar);
+        opciones.setPopupSide(Side.RIGHT);
+
+        VBox riel = new VBox(alMenu, new Separator(), vista("reticula", "Retícula"), vista("horario", "Horario"),
+                relleno, botonTema("Claro", "Oscuro"), opciones);
+        riel.getStyleClass().add("riel");
+        return riel;
+    }
+
+    private ToggleButton vista(String cual, String texto) {
+        ToggleButton b = new ToggleButton(texto, Iconos.de(cual, 20));
+        b.setToggleGroup(vistas);
+        b.setUserData(cual);
+        b.setOnAction(e -> mostrar(cual));
+        return b;
+    }
+
+    /** Arriba: en qué sección estás y tus números. */
+    private HBox barra() {
+        ficha.getStyleClass().add("ficha");
+        titulo.getStyleClass().add("titulo");
+
+        // El medidor va partido en 60, 70 y 80 %: especialidad, servicio social y residencia.
+        double ancho = 150, alto = 8;
+        Pane medidor = new Pane(avance);
+        medidor.setPrefWidth(ancho);
+        medidor.setMaxHeight(alto);
         avance.setManaged(false);
-        avance.resizeRelocate(0, 0, 150, 6);
-        marca.setManaged(false);
-        marca.resizeRelocate(150 * 0.6 - 1, -3, 2, 12);
+        avance.resizeRelocate(0, 0, ancho, alto);
+        for (int p : new int[]{60, 70, 80}) {
+            Region corte = new Region();
+            corte.getStyleClass().add("corte");
+            corte.setManaged(false);
+            corte.resizeRelocate(Math.round(ancho * p / 100) - 1, 0, 2, alto);
+            medidor.getChildren().add(corte);
+        }
         creditos.getStyleClass().add("dato-valor");
-        HBox filaCreditos = new HBox(10, creditos, barraCreditos);
+        HBox filaCreditos = new HBox(12, creditos, medidor);
         filaCreditos.setAlignment(Pos.CENTER_LEFT);
         Tooltip.install(filaCreditos, new Tooltip(
                 "60 %: " + Kardex.creditosPara(60) + " créditos (materias de especialidad)\n"
@@ -269,75 +384,55 @@ public final class KardexApp extends Application {
 
         for (int s = 1; s <= Ruta.LIMITE; s++) {
             int n = s;
-            MenuItem item = new MenuItem(s + "°");
-            item.setOnAction(e -> {
+            semestre.getItems().add(accion(s + "°", null, () -> {
                 modo.kardex().datos.semestre = n;
                 cambio();
-            });
-            semestre.getItems().add(item);
+            }));
         }
-        semestre.getStyleClass().addAll("flat", "semestre");
 
-        MenuItem sync = new MenuItem("Actualizar grupos del ITL");
-        sync.setOnAction(e -> actualizarGrupos(sync));
-        MenuItem exportar = new MenuItem("Exportar imagen…");
-        exportar.setOnAction(e -> exportar());
-        MenuItem carpeta = new MenuItem("Abrir carpeta de datos");
-        carpeta.setOnAction(e -> getHostServices().showDocument(almacen.carpeta.toUri().toString()));
-        reiniciar.getStyleClass().add("danger");
-        reiniciar.setOnAction(e -> reiniciar());
-        MenuButton menu = new MenuButton("⋯", null, sync, exportar, carpeta, new SeparatorMenuItem(), reiniciar);
-        menu.getStyleClass().addAll("flat", "more-menu");
-
-        Region izq = new Region(), der = new Region();
-        HBox.setHgrow(izq, Priority.ALWAYS);
-        HBox.setHgrow(der, Priority.ALWAYS);
-        aviso.getStyleClass().add("aviso-barra");
+        Region relleno = new Region();
+        HBox.setHgrow(relleno, Priority.ALWAYS);
         carga.setTooltip(cargaAyuda);
-        HBox barra = new HBox(28, seccion, vistas, izq, dato("PROMEDIO", promedio), dato("CRÉDITOS", filaCreditos),
-                dato(cargaNombre, carga), dato("SEMESTRE", semestre), der, aviso, menu);
+        cargaNombre.setMaxWidth(160); // lleva el nombre del horario, que puede ser largo
+        HBox barra = new HBox(ficha, titulo, relleno, indicador(new Label("Promedio"), promedio),
+                indicador(creditosNombre, filaCreditos), indicador(cargaNombre, carga), indicador(new Label("Semestre"), semestre));
         barra.getStyleClass().add("barra");
-        barra.setAlignment(Pos.CENTER_LEFT);
         // En ventanas angostas (1024 px) los datos se juntan para que ningún texto se recorte.
-        barra.spacingProperty().bind(Bindings.when(barra.widthProperty().lessThan(1200)).then(14.0).otherwise(28.0));
-        aviso.managedProperty().bind(aviso.textProperty().isNotEmpty());
+        barra.widthProperty().addListener(o -> clase(barra, "angosta", barra.getWidth() < 1150));
         return barra;
     }
 
     private HBox tira() {
-        Label titulo = new Label("PATIO DE JUEGOS");
-        titulo.getStyleClass().add("patio-titulo");
-        Label sub = new Label("Pruebas libres: no cambian Principal.");
-        sub.getStyleClass().add("patio-sub");
-        VBox nombre = new VBox(1, titulo, sub);
+        Label nombre = new Label("Ruta", Iconos.de("ruta", 18));
+        nombre.getStyleClass().add("ruta-titulo");
         rutaResumen.getStyleClass().add("ruta-resumen");
         rutaAviso.getStyleClass().add("panel-alerta");
-        rutaAviso.setWrapText(true);
-        rutaAviso.setMaxWidth(300);
+        for (Label l : List.of(rutaResumen, rutaAviso)) {
+            l.setWrapText(true);
+            l.setMaxWidth(320);
+        }
+        rutaAviso.managedProperty().bind(rutaAviso.textProperty().isNotEmpty());
         VBox resumen = new VBox(2, rutaResumen, rutaAviso);
-        resumen.setAlignment(Pos.CENTER_LEFT);
+        resumen.setAlignment(Pos.CENTER_RIGHT);
         // Los semestres se acomodan en otra línea si no caben; lo demás nunca se recorta.
         rutaSemestres.setAlignment(Pos.CENTER_LEFT);
         rutaSemestres.setMinWidth(0);
         HBox.setHgrow(rutaSemestres, Priority.ALWAYS);
         Button copiar = new Button("Copiar de Principal");
         copiar.setOnAction(e -> copiarHistoria());
+        armar.getStyleClass().add("primary");
         for (Region r : List.of(nombre, resumen, armar, copiar)) r.setMinWidth(Region.USE_PREF_SIZE);
-        tira.getChildren().setAll(nombre, rutaSemestres, resumen, armar, copiar);
-        tira.getStyleClass().add("tira-patio");
-        tira.setAlignment(Pos.CENTER_LEFT);
+        tira.getChildren().setAll(nombre, rutaSemestres, resumen, copiar, armar);
+        tira.getStyleClass().add("tira");
         return tira;
     }
 
-    private static VBox dato(String nombre, Node valor) {
-        return dato(new Label(nombre), valor);
-    }
-
-    private static VBox dato(Label nombre, Node valor) {
+    private static VBox indicador(Label nombre, Node valor) {
         nombre.getStyleClass().add("dato-nombre");
         valor.getStyleClass().add("dato-valor");
-        VBox v = new VBox(2, nombre, valor);
-        v.setAlignment(Pos.CENTER_LEFT);
+        VBox v = new VBox(nombre, valor);
+        v.getStyleClass().add("indicador");
+        v.setMinWidth(Region.USE_PREF_SIZE);
         return v;
     }
 
@@ -359,36 +454,33 @@ public final class KardexApp extends Application {
         promedio.setText(promedioTexto(k));
         int cr = k.creditosAprobados();
         creditos.setText(cr + " / " + Kardex.CREDITOS_TOTALES);
+        creditosNombre.setText("Créditos · " + 100 * cr / Kardex.CREDITOS_TOTALES + " %");
         avance.setProgress(Math.min(1, cr / (double) Kardex.CREDITOS_TOTALES));
-        avance.getStyleClass().remove("complete");
-        if (cr >= Kardex.CREDITOS_TOTALES) avance.getStyleClass().add("complete");
-        cargaNombre.setText("CARGA · " + k.activo());
+        clase(avance, "complete", cr >= Kardex.CREDITOS_TOTALES);
+        cargaNombre.setText("Carga · " + k.activo());
         int c = k.carga(), maximo = k.cargaMaxima();
         carga.setText(c + " / " + maximo);
         // Solo un aviso: las materias se agregan de una en una. No aplica al final de la carrera.
         boolean bajo = c > 0 && c < Kardex.CARGA_MINIMA && maximo >= Kardex.CARGA_MINIMA
                 && Kardex.CREDITOS_TOTALES - cr >= Kardex.CARGA_MINIMA;
-        carga.getStyleClass().remove("bajo");
-        if (bajo) carga.getStyleClass().add("bajo");
+        clase(carga, "bajo", bajo);
         cargaAyuda.setText("Mínimo " + Kardex.CARGA_MINIMA + " y máximo " + maximo + " créditos"
                 + (bajo ? ": llevas menos del mínimo." : "."));
-        semestre.setText(k.datos.semestre + "°  ▾");
-        reiniciar.setText(modo.patio() ? "Vaciar el patio…" : "Reiniciar avance…");
-        raiz.getStyleClass().remove("en-patio");
-        if (modo.patio()) raiz.getStyleClass().add("en-patio");
-        tira.setVisible(modo.patio());
-        tira.setManaged(modo.patio());
+        semestre.setText(k.datos.semestre + "°");
         if (modo.patio()) refrescarRuta();
+        if (panel != null) modo.reticula().resaltar(panel.materia().clave(), true);
     }
 
     void mostrar(String cual) {
         cerrarPanel();
+        boolean cambia = !vista.equals(cual);
         vista = cual;
         for (Modo m : List.of(historia, patio)) {
             m.reticula().setVisible(vista.equals("reticula"));
             m.horario().setVisible(vista.equals("horario"));
         }
-        seleccionar(vistas, vista);
+        vistas.getToggles().forEach(t -> t.setSelected(vista.equals(t.getUserData())));
+        if (cambia) aparecer(modo.vista());
     }
 
     // ------------------------------------------------------------------
@@ -400,9 +492,12 @@ public final class KardexApp extends Application {
         Ruta.Resultado r = Ruta.evaluar(k);
         rutaSemestres.getChildren().clear();
         for (Ruta.Semestre s : r.semestres()) {
-            Label l = new Label(s.numero() + "° · " + s.creditos() + " cr");
             boolean mal = s.error() != null || s.materias().stream().anyMatch(m -> r.errores().containsKey(m.clave()));
-            l.getStyleClass().addAll("ruta-semestre", mal ? "error" : Ruta.color(k, s.numero()));
+            Region punto = new Region();
+            punto.getStyleClass().addAll("punto", mal ? "error" : Ruta.color(k, s.numero()));
+            Label l = new Label(s.numero() + "° · " + s.creditos() + " cr", punto);
+            l.getStyleClass().add("ruta-semestre");
+            clase(l, "error", mal);
             String materias = s.materias().stream().map(Kardex.Materia::nombre).collect(Collectors.joining("\n"));
             Tooltip t = new Tooltip(materias + (s.error() != null ? "\n\n" + s.error() : mal ? "\n\nHay materias que rompen alguna regla (en rojo)." : ""));
             t.setShowDelay(Duration.millis(300));
@@ -414,22 +509,16 @@ public final class KardexApp extends Application {
                 : "Terminas en el " + r.termina() + "°" + (r.termina() > Ruta.LIMITE ? ", pasa del límite de " + Ruta.LIMITE : ""));
 
         List<MenuItem> items = new ArrayList<>();
-        MenuItem rapida = new MenuItem("Lo antes posible");
-        rapida.setOnAction(e -> armarRuta(0));
-        items.add(rapida);
+        items.add(accion("Lo antes posible", null, () -> armarRuta(0)));
         for (int s = Ruta.masPronto(k); s <= Ruta.LIMITE; s++) { // antes de eso es imposible
             int objetivo = s;
-            MenuItem item = new MenuItem("Terminar en el " + s + "°");
-            item.setOnAction(e -> armarRuta(objetivo));
-            items.add(item);
+            items.add(accion("Terminar en el " + s + "°", null, () -> armarRuta(objetivo)));
         }
-        MenuItem borrar = new MenuItem("Borrar la ruta");
-        borrar.setOnAction(e -> {
+        items.add(new SeparatorMenuItem());
+        items.add(accion("Borrar la ruta", null, () -> {
             k.datos.ruta.clear();
             cambio();
-        });
-        items.add(new SeparatorMenuItem());
-        items.add(borrar);
+        }));
         armar.getItems().setAll(items);
     }
 
@@ -457,6 +546,7 @@ public final class KardexApp extends Application {
         panel = new MateriaPanel(modo.kardex(), m, modo.patio(), this::cambio, this::cerrarPanel);
         ancla = capa.sceneToLocal(desde.localToScene(desde.getBoundsInLocal()));
         capa.getChildren().setAll(panel);
+        aparecer(panel);
         modo.reticula().resaltar(m.clave(), true);
     }
 
@@ -473,7 +563,7 @@ public final class KardexApp extends Application {
         double w = panel.prefWidth(-1), h = Math.min(panel.prefHeight(w), capa.getHeight() - 16);
         double x = ancla.getMaxX() + 10;
         if (x + w > capa.getWidth() - 8) x = ancla.getMinX() - 10 - w;
-        x = Math.max(8, x);
+        x = Math.max(8, Math.min(x, capa.getWidth() - 8 - w));
         double y = Math.max(8, Math.min(ancla.getMinY(), capa.getHeight() - 8 - h));
         panel.resizeRelocate(x, y, w, h);
     }
@@ -484,7 +574,7 @@ public final class KardexApp extends Application {
     }
 
     // ------------------------------------------------------------------
-    // Menú
+    // Opciones
     // ------------------------------------------------------------------
 
     private void actualizarGrupos(MenuItem boton) {
@@ -560,20 +650,38 @@ public final class KardexApp extends Application {
     // Utilidades de interfaz
     // ------------------------------------------------------------------
 
+    /** Pone o quita una clase de estilo. */
+    static void clase(Node n, String clase, boolean si) {
+        if (!si) n.getStyleClass().remove(clase);
+        else if (!n.getStyleClass().contains(clase)) n.getStyleClass().add(clase);
+    }
+
+    static MenuItem accion(String texto, String icono, Runnable alElegir) {
+        MenuItem item = new MenuItem(texto, Iconos.de(icono, 16));
+        item.setMnemonicParsing(false);
+        item.setOnAction(e -> alElegir.run());
+        return item;
+    }
+
+    private static void aparecer(Node n) {
+        FadeTransition entrada = new FadeTransition(Duration.millis(150), n);
+        entrada.setFromValue(0);
+        entrada.setToValue(1);
+        entrada.play();
+    }
+
     /** Botones mutuamente excluyentes; {@code opciones} son pares {valor, texto}. Siempre hay uno activo. */
     static HBox segmentado(String actual, Consumer<String> alCambiar, String[][] opciones) {
         ToggleGroup grupo = new ToggleGroup();
-        HBox fila = new HBox(0);
+        HBox fila = new HBox();
         fila.getStyleClass().add("segmented");
-        fila.setAlignment(Pos.CENTER_LEFT);
-        for (int i = 0; i < opciones.length; i++) {
-            ToggleButton b = new ToggleButton(opciones[i][1]);
+        for (String[] opcion : opciones) {
+            ToggleButton b = new ToggleButton(opcion[1]);
             b.setToggleGroup(grupo);
-            b.setUserData(opciones[i][0]);
-            b.setSelected(opciones[i][0].equals(actual));
+            b.setUserData(opcion[0]);
+            b.getStyleClass().add("op-" + opcion[0]);
+            b.setSelected(opcion[0].equals(actual));
             b.setFocusTraversable(false);
-            if (i == 0) b.getStyleClass().add("first");
-            if (i == opciones.length - 1) b.getStyleClass().add("last");
             fila.getChildren().add(b);
         }
         grupo.selectedToggleProperty().addListener((obs, antes, ahora) -> {
@@ -584,11 +692,6 @@ public final class KardexApp extends Application {
             alCambiar.accept(String.valueOf(ahora.getUserData()));
         });
         return fila;
-    }
-
-    private static void seleccionar(HBox segmentado, String valor) {
-        for (Node n : segmentado.getChildren())
-            if (n instanceof ToggleButton b && valor.equals(b.getUserData()) && !b.isSelected()) b.setSelected(true);
     }
 
     /** "ZAPATA DAVILA JOSE LUIS" → "Zapata Davila Jose Luis". */
@@ -614,13 +717,16 @@ public final class KardexApp extends Application {
     // ------------------------------------------------------------------
 
     private static void estilo(Dialog<?> d, Window dueno) {
-        if (dueno != null) {
-            d.initOwner(dueno);
-            d.getDialogPane().getStylesheets().addAll(dueno.getScene().getStylesheets());
-        } else {
-            d.getDialogPane().getStylesheets().add(css());
-        }
-        d.getDialogPane().getStyleClass().add("dialog");
+        DialogPane p = d.getDialogPane();
+        p.getStylesheets().add(css());
+        // Los colores de la ventana; sin ventana (no se pudieron abrir los datos), los que tocarían.
+        p.getStyleClass().addAll(dueno != null ? dueno.getScene().getRoot().getStyleClass()
+                : Tema.oscuroAlAbrir() ? List.of("oscuro") : List.of());
+        d.setGraphic(null);
+        d.initOwner(dueno);
+        p.getScene().getWindow().focusedProperty().addListener((o, antes, activa) -> {
+            if (activa) Tema.barraDeTitulo(p, p.getStyleClass().contains("oscuro"));
+        });
     }
 
     static void info(Window dueno, String titulo, String mensaje) {
@@ -660,24 +766,9 @@ public final class KardexApp extends Application {
         return d.showAndWait().map(String::trim).filter(s -> !s.isEmpty());
     }
 
-    /** Ícono de la ventana: tres materias unidas por flechas sobre el morado de devava. */
+    /** Se carga de un archivo porque JavaFX ignora, sin avisar, los íconos de ventana dibujados al vuelo. */
     private static Image icono(int tamano) {
-        Canvas c = new Canvas(tamano, tamano);
-        GraphicsContext g = c.getGraphicsContext2D();
-        g.scale(tamano / 64.0, tamano / 64.0); // se dibuja en 64 unidades, al tamaño final: nítido
-        g.setFill(Color.web("#4F46E5"));
-        g.fillRoundRect(0, 0, 64, 64, 28, 28);
-        g.setStroke(Color.web("#C7D2FE"));
-        g.setLineWidth(3);
-        g.strokeLine(27, 21, 37, 21);
-        g.strokePolyline(new double[]{19, 19, 37}, new double[]{27, 43, 43}, 3);
-        g.setFill(Color.WHITE);
-        g.fillRoundRect(11, 15, 16, 12, 5, 5);
-        g.fillRoundRect(37, 15, 16, 12, 5, 5);
-        g.fillRoundRect(37, 37, 16, 12, 5, 5);
-        SnapshotParameters sp = new SnapshotParameters();
-        sp.setFill(Color.TRANSPARENT);
-        return c.snapshot(sp, null);
+        return new Image(KardexApp.class.getResource("icon.png").toExternalForm(), tamano, tamano, true, true);
     }
 
     public static void main(String[] args) {

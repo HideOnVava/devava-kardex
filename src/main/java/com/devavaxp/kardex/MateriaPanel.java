@@ -6,6 +6,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
@@ -42,7 +43,7 @@ final class MateriaPanel extends VBox {
         this.alCambiar = alCambiar;
         this.cerrar = cerrar;
         getStyleClass().add("panel");
-        setPrefWidth(360);
+        setPrefWidth(380);
         construir();
     }
 
@@ -60,7 +61,8 @@ final class MateriaPanel extends VBox {
         titulo.setWrapText(true);
         titulo.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titulo, Priority.ALWAYS);
-        Button x = new Button("✕");
+        Button x = new Button(null, Iconos.de("cerrar", 16));
+        x.setAccessibleText("Cerrar");
         x.setMinWidth(Region.USE_PREF_SIZE);
         x.getStyleClass().addAll("flat", "cerrar");
         x.setOnAction(e -> cerrar.run());
@@ -100,20 +102,22 @@ final class MateriaPanel extends VBox {
         if (!aprobada && !m.seAcredita()) {
             List<Kardex.Grupo> grupos = kardex.grupos(m);
             if (!grupos.isEmpty()) {
-                Label t = new Label("GRUPOS");
+                Label t = new Label("Grupos");
                 t.getStyleClass().add("dato-nombre");
                 VBox lista = new VBox(2);
                 Kardex.Grupo elegido = kardex.grupoActual(m);
                 for (Kardex.Grupo g : grupos) lista.getChildren().add(fila(g, g.equals(elegido)));
-                getChildren().add(new VBox(6, t, lista));
+                ScrollPane lugar = new ScrollPane(lista); // si la ventana es baja, la lista se desliza
+                lugar.setFitToWidth(true);
+                lugar.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                getChildren().add(new VBox(6, t, lugar));
             } else {
                 getChildren().add(texto("No hay grupos de esta materia en la oferta actual.", "panel-nota"));
             }
         }
 
         if (estado == Kardex.Estado.CURSANDO && !aprobando) {
-            Button quitar = new Button("Quitar del horario");
-            quitar.getStyleClass().add("flat");
+            Button quitar = new Button("Quitar del horario", Iconos.de("basura", 16));
             quitar.setOnAction(e -> {
                 kardex.quitar(m);
                 cambio();
@@ -195,7 +199,7 @@ final class MateriaPanel extends VBox {
             kardex.planear(m, v.isEmpty() ? null : Integer.valueOf(v));
             cambio();
         }, opciones.toArray(String[][]::new)));
-        Label t = new Label("LA CURSARÍAS EN");
+        Label t = new Label("La cursarías en");
         t.getStyleClass().add("dato-nombre");
         VBox caja = new VBox(6, t, semestres);
         String problema = Ruta.evaluar(kardex).errores().get(m.clave());
@@ -226,12 +230,14 @@ final class MateriaPanel extends VBox {
         String cruce = elegido ? null : kardex.choque(m, g);
         String aulas = clases.stream().map(Kardex.Clase::aula).filter(a -> !a.isEmpty()).distinct()
                 .collect(Collectors.joining(", "));
-        Label arriba = new Label("Grupo " + g.letra() + "   " + cuando);
+        Label letra = new Label(g.letra()), arriba = new Label(cuando);
         Label abajo = new Label(cruce != null ? "Se cruza con " + cruce
                 : KardexApp.nombrePropio(g.profesor()) + (aulas.isEmpty() ? "" : " · " + aulas));
+        letra.getStyleClass().add("grupo-letra");
         arriba.getStyleClass().add("grupo-titulo");
         abajo.getStyleClass().add("grupo-detalle");
-        VBox fila = new VBox(2, arriba, abajo);
+        HBox fila = new HBox(12, letra, new VBox(1, arriba, abajo));
+        fila.setAlignment(Pos.CENTER_LEFT);
         fila.getStyleClass().add("grupo");
         if (elegido) fila.getStyleClass().add("elegido");
         if (cruce != null) fila.getStyleClass().add("choca");

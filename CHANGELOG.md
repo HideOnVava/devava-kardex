@@ -2,6 +2,15 @@
 
 Los cambios de cada versión de Devava Kardex.
 
+## [1.2.0] - 2026-12-16
+
+- Interfaz rediseñada por completo: menú de inicio con la vista de tu retícula, navegación a la
+  izquierda, tus números siempre arriba e íconos propios.
+- **Modo oscuro.** La app abre como esté tu sistema; se cambia con el botón de abajo a la
+  izquierda y recuerda el que elijas.
+- La barra de créditos marca las metas de 60, 70 y 80 %.
+- Las ventanas muestran el ícono de la app en lugar de uno genérico.
+
 ## [1.1.0] - 2026-09-27
 
 - Versiones para macOS (Apple Silicon e Intel) y Linux (.deb, .rpm y .tar.gz). En Linux tu

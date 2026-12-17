@@ -1,67 +1,202 @@
 /* =====================================================================
-   Devava Kardex — misma paleta y controles que Devava Reader
+   Devava Kardex: cobalto sobre grises fríos, en claro y en oscuro.
+   Cada tema es una lista completa de colores y todo lo demás los usa por
+   nombre. TemaTest revisa que las dos listas tengan lo mismo y que los
+   textos se lean.
    ===================================================================== */
+
+.root {
+    /* Superficies: el marco (riel y barra), la hoja del contenido y lo que va encima */
+    -bg: #ECEFF6;
+    -sheet: #F8F9FC;
+    -surface: #FFFFFF;
+    -surface-hover: #EBEEF6;
+    -track: #E1E5EF;
+    -thumb: #FFFFFF;
+    -border: #DCE0EB;
+    -border-strong: #C2C8D8;
+    -shadow: rgba(22, 26, 39, 0.14);
+    -tip: #232838;
+    -tip-text: #FFFFFF;
+
+    -text: #161A27;
+    -text-muted: #545B6F;
+    -text-faint: #666D82;
+
+    -accent: #2B4FD8;
+    -accent-hover: #2341B8;
+    -accent-soft: #DFE6FF;
+    -accent-text: #1E3AA8;
+    -on-accent: #FFFFFF;
+    -hero: #2B4FD8;
+
+    /* Estado de las materias. "curso" no cambia en el patio, aunque ahí el acento sea ámbar. */
+    -ok: #12754A;
+    -ok-soft: #E8F6EE;
+    -ok-border: #BFE3CF;
+    -curso: #2B4FD8;
+    -curso-soft: #E5EAFF;
+    -mal: #B92822;
+    -mal-soft: #FDECEB;
+    -mal-border: #F3C3C0;
+    -ojo: #9A5800;
+    -line: #A9B0C2;
+
+    /* Un color por materia del horario y por semestre de la ruta. Sin rojo ni verde, que son
+       reprobada y aprobada; en este orden los vecinos se distinguen aun con daltonismo. */
+    -c0: #2B4FD8;  -c0-soft: #E8ECFB;
+    -c1: #0F766E;  -c1-soft: #E5F0EF;
+    -c2: #7C3AED;  -c2-soft: #F1E9FD;
+    -c3: #C2410C;  -c3-soft: #F8EAE4;
+    -c4: #56627A;  -c4-soft: #ECEEF0;
+    -c5: #946200;  -c5-soft: #F3EEE3;
+    -c6: #0274B0;  -c6-soft: #E3F0F6;
+    -c7: #BE185D;  -c7-soft: #F8E6ED;
+    -on-cat: #FFFFFF;
+}
+
+.root.oscuro {
+    -bg: #0E1016;
+    -sheet: #141720;
+    -surface: #1C202B;
+    -surface-hover: #272C3A;
+    -track: #12151D;
+    -thumb: #313748;
+    -border: #2A2F3D;
+    -border-strong: #3F4558;
+    -shadow: rgba(0, 0, 0, 0.45);
+    -tip: #343B4E;
+    -tip-text: #F3F5FB;
+
+    -text: #E8EAF2;
+    -text-muted: #A4ABBE;
+    -text-faint: #8188A0;
+
+    -accent: #8499FF;
+    -accent-hover: #98A9FF;
+    -accent-soft: #232B52;
+    -accent-text: #CBD4FF;
+    -on-accent: #0E1016;
+    -hero: #1C2F7E;
+
+    -ok: #63D096;
+    -ok-soft: #14291F;
+    -ok-border: #24503B;
+    -curso: #93A6FF;
+    -curso-soft: #1F2748;
+    -mal: #FF9089;
+    -mal-soft: #341B1E;
+    -mal-border: #6B3235;
+    -ojo: #EDB44F;
+    -line: #454C60;
+
+    -c0: #7F95FF;  -c0-soft: #2D344F;
+    -c1: #2FBFAD;  -c1-soft: #1F3B41;
+    -c2: #B78BFA;  -c2-soft: #36324E;
+    -c3: #F28A4B;  -c3-soft: #403230;
+    -c4: #98A4BC;  -c4-soft: #313644;
+    -c5: #D9A520;  -c5-soft: #3C3729;
+    -c6: #3FAEEB;  -c6-soft: #22384C;
+    -c7: #F26DA8;  -c7-soft: #402D40;
+    -on-cat: #0E1016;
+}
+
+/* En el patio de juegos el acento es ámbar: se nota que nada de ahí es tu avance real. */
+.en-patio {
+    -accent: #B04E08;
+    -accent-hover: #8F3F06;
+    -accent-soft: #FCE8CD;
+    -accent-text: #8A3D06;
+    -hero: #B45309;
+}
+
+.oscuro.en-patio, .oscuro .en-patio {
+    -accent: #F0A64A;
+    -accent-hover: #F5B96E;
+    -accent-soft: #38280F;
+    -accent-text: #F8D49F;
+    -hero: #6B3A0C;
+}
+
+/* ---------- Base ---------- */
 
 .root {
     -fx-font-family: "System";
     -fx-font-size: 13px;
     -fx-background-color: -bg;
-
-    -bg: #F5F5F7;
-    -surface: #FFFFFF;
-    -surface-hover: #F0F0F3;
-    -border: #E4E4E9;
-    -text: #1C1C21;
-    -text-muted: #6E6E78;
-    -text-faint: #9A9AA5;
-    -accent: #4F46E5;
-    -accent-hover: #4338CA;
-    -accent-soft: #EEF0FF;
-    -success: #15803D;
-    -success-soft: #DCFCE7;
-    -danger: #DC2626;
-    -danger-soft: #FEE2E2;
-    -line: #B4B4C0;
-
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
+    -tinta: -text-muted;
+}
+
+/* La ventana de un menú emergente también es .root: sin esto se le ven las esquinas. */
+.root.popup {
+    -fx-background-color: transparent;
 }
 
 .label {
     -fx-text-fill: -text;
 }
 
-/* ---------- Botones, menús y campos (de Devava Reader) ---------- */
+/* Los íconos toman la tinta de donde están. */
+.icono {
+    -fx-fill: transparent;
+    -fx-stroke: -tinta;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.titulo {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Botones, menús y campos ---------- */
 
 .button, .menu-button {
     -fx-background-color: -surface;
     -fx-background-radius: 8;
-    -fx-border-color: -border;
+    -fx-border-color: -border-strong;
     -fx-border-radius: 8;
-    -fx-border-width: 1;
     -fx-text-fill: -text;
     -fx-padding: 7 14;
+    -fx-graphic-text-gap: 8;
     -fx-cursor: hand;
-    -fx-font-size: 13px;
 }
 
-.button:hover, .menu-button:hover {
+.button:hover, .menu-button:hover, .menu-button:showing {
     -fx-background-color: -surface-hover;
 }
 
-.button:pressed, .menu-button:pressed, .menu-button:showing {
-    -fx-background-color: -border;
+.button:focus-visible, .menu-button:focus-visible, .toggle-button:focus-visible {
+    -fx-border-color: -accent;
 }
 
-.button.danger {
-    -fx-background-color: -danger;
-    -fx-border-color: transparent;
-    -fx-text-fill: white;
+.button:default, .button.primary, .menu-button.primary {
+    -fx-background-color: -accent;
+    -fx-border-color: -accent;
+    -fx-text-fill: -on-accent;
     -fx-font-weight: bold;
 }
 
+.button:default:hover, .menu-button.primary:hover, .menu-button.primary:showing {
+    -fx-background-color: -accent-hover;
+    -fx-border-color: -accent-hover;
+}
+
+.menu-button.primary > .label {
+    -fx-text-fill: -on-accent;
+}
+
+.button.danger {
+    -fx-background-color: -mal;
+    -fx-border-color: -mal;
+    -fx-text-fill: -on-cat;
+}
+
 .button.danger:hover {
-    -fx-background-color: #B91C1C;
+    -fx-opacity: 0.88;
 }
 
 .button.flat, .menu-button.flat {
@@ -69,40 +204,38 @@
     -fx-border-color: transparent;
 }
 
-.button.flat:hover, .menu-button.flat:hover {
+.button.flat:hover, .menu-button.flat:hover, .menu-button.flat:showing {
     -fx-background-color: -surface-hover;
 }
 
-.button.flat:pressed, .menu-button.flat:showing {
-    -fx-background-color: -border;
+.menu-button > .label {
+    -fx-padding: 0;
 }
 
 .menu-button > .arrow-button {
-    -fx-padding: 0;
+    -fx-padding: 0 0 0 8;
 }
 
 .menu-button > .arrow-button > .arrow {
-    -fx-padding: 0;
-    -fx-shape: null;
-    -fx-background-color: transparent;
+    -fx-shape: "M0.8 0 L4.5 3.7 L8.2 0 L9 0.8 L4.5 5.3 L0 0.8 Z";
+    -fx-padding: 2.65 4.5;
+    -fx-background-color: -text-muted;
 }
 
-.menu-button.more-menu {
-    -fx-font-size: 18px;
-    -fx-padding: 3 10 5 10;
+.menu-button.primary > .arrow-button > .arrow {
+    -fx-background-color: -on-accent;
 }
 
 .text-field {
     -fx-background-color: -surface;
     -fx-background-radius: 8;
-    -fx-border-color: -border;
+    -fx-border-color: -border-strong;
     -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 6 10;
+    -fx-padding: 7 10;
     -fx-text-fill: -text;
     -fx-prompt-text-fill: -text-faint;
-    -fx-highlight-fill: -accent-soft;
-    -fx-highlight-text-fill: -text;
+    -fx-highlight-fill: -accent;
+    -fx-highlight-text-fill: -on-accent;
 }
 
 .text-field:focused {
@@ -110,7 +243,7 @@
 }
 
 .text-field:invalida {
-    -fx-border-color: -danger;
+    -fx-border-color: -mal;
 }
 
 .context-menu {
@@ -119,24 +252,46 @@
     -fx-border-color: -border;
     -fx-border-radius: 10;
     -fx-padding: 6;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 16, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, -shadow, 18, 0, 0, 5);
+    -tinta: -text-muted;
 }
 
 .menu-item {
+    -fx-background-color: transparent;
     -fx-background-radius: 6;
-    -fx-padding: 7 14;
+    -fx-padding: 7 16 7 8;
+}
+
+.menu-item > .graphic-container {
+    -fx-padding: 0 7 0 0;
 }
 
 .menu-item .label {
     -fx-text-fill: -text;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
 }
 
-.menu-item:focused, .menu-item:hover {
-    -fx-background-color: -accent-soft;
+.menu-item:focused {
+    -fx-background-color: -surface-hover;
+}
+
+.menu-item.danger {
+    -tinta: -mal;
 }
 
 .menu-item.danger .label {
-    -fx-text-fill: -danger;
+    -fx-text-fill: -mal;
+}
+
+.radio-menu-item > .left-container > .radio {
+    -fx-shape: "M0 4.2 L1.1 3.1 L3.8 5.8 L9.4 0 L10.5 1.1 L3.8 8 Z";
+    -fx-padding: 4 5.25;
+    -fx-background-color: transparent;
+}
+
+.radio-menu-item:checked > .left-container > .radio {
+    -fx-background-color: -accent;
 }
 
 .separator .line {
@@ -144,336 +299,453 @@
 }
 
 .tooltip {
-    -fx-background-color: #2A2A32;
-    -fx-text-fill: white;
-    -fx-background-radius: 6;
-    -fx-padding: 6 10;
-    -fx-font-size: 12px;
-}
-
-.progress-bar {
-    -fx-padding: 0;
+    -fx-background-color: -tip;
+    -fx-background-radius: 8;
+    -fx-text-fill: -tip-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: normal;
+    -fx-padding: 8 11;
 }
 
 .progress-bar > .track {
-    -fx-background-color: -border;
-    -fx-background-radius: 99;
+    -fx-background-color: -border-strong;
     -fx-background-insets: 0;
+    -fx-background-radius: 99;
 }
 
 .progress-bar > .bar {
     -fx-background-color: -accent;
-    -fx-background-radius: 99;
     -fx-background-insets: 0;
-    -fx-padding: 3;
+    -fx-background-radius: 99;
+    -fx-padding: 4;
 }
 
 .progress-bar.complete > .bar {
-    -fx-background-color: -success;
+    -fx-background-color: -ok;
+}
+
+.scroll-pane, .scroll-pane > .viewport, .scroll-bar {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button,
+.scroll-bar > .increment-button > .increment-arrow, .scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: -border-strong;
+    -fx-background-insets: 0 1 0 3;
+    -fx-background-radius: 99;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
+/* Un riel con una ficha levantada en la opción elegida */
+.segmented {
+    -fx-background-color: -track;
+    -fx-background-radius: 9;
+    -fx-padding: 3;
+    -fx-spacing: 2;
 }
 
 .segmented .toggle-button {
-    -fx-background-color: -surface;
-    -fx-border-color: -border;
-    -fx-border-width: 1;
-    -fx-text-fill: -text;
-    -fx-padding: 6 12;
+    -fx-background-color: transparent;
+    -fx-background-radius: 7;
+    -fx-border-color: transparent;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 5 4;
     -fx-cursor: hand;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-}
-
-.segmented .toggle-button.first {
-    -fx-background-radius: 8 0 0 8;
-    -fx-border-radius: 8 0 0 8;
-}
-
-.segmented .toggle-button.last {
-    -fx-background-radius: 0 8 8 0;
-    -fx-border-radius: 0 8 8 0;
 }
 
 .segmented .toggle-button:hover {
-    -fx-background-color: -surface-hover;
+    -fx-text-fill: -text;
 }
 
 .segmented .toggle-button:selected {
-    -fx-background-color: -accent;
-    -fx-border-color: -accent;
-    -fx-text-fill: white;
-}
-
-.dialog {
-    -fx-background-color: -surface;
-}
-
-.dialog .header-panel {
-    -fx-background-color: -surface;
-}
-
-.dialog .header-panel .label {
-    -fx-font-size: 16px;
+    -fx-background-color: -thumb;
+    -fx-text-fill: -accent-text;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, -shadow, 4, 0, 0, 1);
+}
+
+.segmented .op-aprobada:selected {
+    -fx-text-fill: -ok;
+}
+
+.segmented .op-cursando:selected {
+    -fx-text-fill: -curso;
+}
+
+.segmented .op-reprobada:selected {
+    -fx-text-fill: -mal;
+}
+
+.segmented .op-pendiente:selected {
     -fx-text-fill: -text;
 }
 
-.dialog .content.label {
-    -fx-text-fill: -text-muted;
-    -fx-font-size: 13px;
-}
-
-.dialog .button-bar .container {
+.dialog-pane {
     -fx-background-color: -surface;
 }
 
-.dialog .button-bar .button {
-    -fx-min-width: 90;
+.dialog-pane:header .header-panel {
+    -fx-background-color: transparent;
+    -fx-padding: 20 22 4 22;
 }
 
-/* ---------- Barra superior ---------- */
-
-.barra {
-    -fx-background-color: -surface;
-    -fx-border-color: transparent transparent -border transparent;
-    -fx-padding: 10 16;
-}
-
-.dato-nombre {
-    -fx-font-size: 10.5px;
+.dialog-pane:header .header-panel .label {
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: -text-faint;
 }
 
-.dato-valor {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -text;
+.dialog-pane > .content {
+    -fx-padding: 6 22 8 22;
 }
 
-.marca {
-    -fx-background-color: -text-muted;
-    -fx-background-radius: 1;
-}
-
-/* Carga por debajo del mínimo (18 créditos) */
-.dato-valor.bajo {
-    -fx-text-fill: #B45309;
-}
-
-.aviso-barra {
+.dialog-pane > .content.label {
     -fx-text-fill: -text-muted;
-    -fx-font-size: 12px;
+    -fx-font-size: 13.5px;
 }
 
-/* ---------- Menú: Principal o Patio de juegos ---------- */
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: transparent;
+    -fx-padding: 14 22 20 22;
+}
+
+.dialog-pane .button {
+    -fx-min-width: 96;
+}
+
+/* Aviso flotante, abajo al centro */
+.aviso {
+    -fx-background-color: -tip;
+    -fx-background-radius: 10;
+    -fx-text-fill: -tip-text;
+    -fx-font-size: 13.5px;
+    -fx-padding: 11 18;
+    -fx-translate-y: -24;
+    -fx-effect: dropshadow(gaussian, -shadow, 18, 0, 0, 5);
+}
+
+/* ---------- Menú ---------- */
 
 /* Todo en em: la letra base del menú crece con la altura de la ventana (KardexApp.menu). */
 .menu-inicio {
     -fx-background-color: -bg;
-    -fx-padding: 0 0 3em 7em;
+    -fx-padding: 1em 1em 1em 0;
 }
 
-.menu-cabeza {
-    -fx-spacing: 0.9em;
+.menu-columna {
+    -fx-min-width: 35em;
+    -fx-padding: 2em 4em 1.4em 5em;
 }
 
 .menu-titulo {
-    -fx-font-size: 4.6em;
+    -fx-font-size: 3.5em;
     -fx-font-weight: bold;
+    -fx-padding: 0.35em 0 0.75em 0;
 }
 
 .menu-opciones {
-    -fx-spacing: 0.35em;
-    -fx-padding: 2.4em 0 0 0;
+    -fx-spacing: 0.4em;
 }
 
-/* Opciones del menú: texto grande; la seleccionada (mouse encima o flechas) lleva "›" y color. */
 .button.opcion {
     -fx-background-color: transparent;
+    -fx-background-radius: 0.55em;
     -fx-border-color: transparent;
-    -fx-padding: 0.05em 0;
-    -fx-font-size: 2.9em;
-    -fx-text-fill: -text-faint;
-    -fx-graphic-text-gap: 0.3em;
+    -fx-alignment: center-left;
+    -fx-font-size: 1.5em;
+    -fx-graphic-text-gap: 0.7em;
+    -fx-padding: 0.62em 0.9em;
 }
 
+/* La elegida lleva el color de la lámina. */
 .button.opcion:focused {
-    -fx-text-fill: -accent;
+    -tinta: white;
+    -fx-background-color: -hero;
+    -fx-text-fill: white;
     -fx-font-weight: bold;
-}
-
-.button.opcion.patio:focused {
-    -fx-text-fill: -patio;
 }
 
 .button.opcion.salir:focused {
+    -tinta: -text;
+    -fx-background-color: -border;
     -fx-text-fill: -text;
 }
 
-.opcion-marca {
+.menu-columna .button.flat {
     -fx-font-size: 1em;
-    -fx-min-width: 0.6em;
-    -fx-opacity: 0;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 0.6em 1.35em;
 }
 
-.button.opcion:focused .opcion-marca {
-    -fx-opacity: 1;
-    -fx-text-fill: -accent;
+.menu-columna .button.flat:hover {
+    -fx-background-color: -border;
 }
 
-.button.opcion.patio:focused .opcion-marca {
-    -fx-text-fill: -patio;
+/* ---------- Marco: riel y barra ---------- */
+
+.riel {
+    -fx-padding: 10 8 10 8;
+    -fx-spacing: 4;
 }
 
-.button.opcion.salir:focused .opcion-marca {
-    -fx-text-fill: -text;
+.riel .button, .riel .menu-button, .riel .toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10;
+    -fx-text-fill: -text-muted;
+    -fx-font-size: 11.5px;
+    -fx-content-display: top;
+    -fx-graphic-text-gap: 4;
+    -fx-padding: 8 0 7 0;
+    -fx-pref-width: 70;
+    -fx-cursor: hand;
 }
 
-/* Nombre de la sección en la barra (junto a "← Menú") */
-.titulo-sesion {
-    -fx-font-size: 15px;
+.riel .button:hover, .riel .menu-button:hover, .riel .menu-button:showing, .riel .toggle-button:hover {
+    -fx-background-color: -border;
+}
+
+.riel .button:focus-visible, .riel .menu-button:focus-visible, .riel .toggle-button:focus-visible {
+    -fx-border-color: -accent;
+}
+
+.riel .toggle-button:selected {
+    -tinta: -accent-text;
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent-text;
     -fx-font-weight: bold;
 }
 
-.en-patio .titulo-sesion {
-    -fx-text-fill: -patio;
+.riel .menu-button > .label {
+    -fx-text-fill: -text-muted;
+    -fx-alignment: center;
 }
 
-.menu-button.semestre {
+.riel .menu-button > .arrow-button, .riel .menu-button > .arrow-button > .arrow {
     -fx-padding: 0;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-shape: null;
 }
 
-.menu-button.semestre > .label {
-    -fx-padding: 0 4 0 0;
+.riel .separator {
+    -fx-padding: 4 14;
 }
 
-/* ---------- Patio de juegos ---------- */
-
-.root {
-    -patio: #D97706;
-    -patio-soft: #FFFBEB;
+.riel .separator .line {
+    -fx-border-color: -border-strong transparent transparent transparent;
 }
 
-.en-patio .barra {
-    -fx-border-color: transparent transparent #FCD34D transparent;
+.barra {
+    -fx-alignment: center-left;
+    -fx-fill-height: false;
+    -fx-min-height: 64;
+    -fx-padding: 0 0 0 17;
 }
 
-.tira-patio {
-    -fx-background-color: -patio-soft;
-    -fx-border-color: transparent transparent #FDE68A transparent;
-    -fx-padding: 8 16;
+.ficha {
+    -tinta: -accent-text;
+    -fx-background-color: -accent-soft;
+    -fx-background-radius: 10;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
 }
 
-.patio-titulo {
-    -fx-font-size: 10.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -patio;
+.barra > .titulo {
+    -fx-padding: 0 0 0 12;
 }
 
-.patio-sub {
+.indicador {
+    -fx-border-color: transparent transparent transparent -border-strong;
+    -fx-padding: 0 22;
+}
+
+.angosta .indicador {
+    -fx-padding: 0 12;
+}
+
+.dato-nombre {
     -fx-font-size: 11.5px;
     -fx-text-fill: -text-muted;
 }
 
+.dato-valor, .indicador .menu-button > .label {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+/* Carga por debajo del mínimo (18 créditos) */
+.dato-valor.bajo {
+    -fx-text-fill: -ojo;
+}
+
+.corte {
+    -fx-background-color: -bg;
+}
+
+.indicador .menu-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+.hoja {
+    -fx-background-color: -sheet;
+    -fx-background-radius: 16 0 0 0;
+    -fx-border-color: -border transparent transparent -border;
+    -fx-border-radius: 16 0 0 0;
+}
+
+/* ---------- Patio de juegos: la ruta ---------- */
+
+.tira {
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent -border transparent;
+    -fx-padding: 10 16;
+    -fx-spacing: 12;
+}
+
+.ruta-titulo {
+    -tinta: -accent;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 8;
+}
+
 .ruta-resumen {
+    -fx-font-weight: bold;
+}
+
+.ruta-semestre {
+    -fx-background-color: -surface;
+    -fx-background-radius: 99;
+    -fx-border-color: -border;
+    -fx-border-radius: 99;
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 7;
+    -fx-padding: 4 11 4 9;
+}
+
+.ruta-semestre.error {
+    -fx-background-color: -mal-soft;
+    -fx-border-color: -mal-border;
+    -fx-text-fill: -mal;
+}
+
+.punto {
+    -fx-background-color: -cat;
+    -fx-background-radius: 99;
+    -fx-min-width: 9;
+    -fx-min-height: 9;
+}
+
+.insignia {
+    -fx-background-color: -sheet, -cat;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 99;
+    -fx-text-fill: -on-cat;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.c0 { -cat: -c0; -cat-soft: -c0-soft; }
+.c1 { -cat: -c1; -cat-soft: -c1-soft; }
+.c2 { -cat: -c2; -cat-soft: -c2-soft; }
+.c3 { -cat: -c3; -cat-soft: -c3-soft; }
+.c4 { -cat: -c4; -cat-soft: -c4-soft; }
+.c5 { -cat: -c5; -cat-soft: -c5-soft; }
+.c6 { -cat: -c6; -cat-soft: -c6-soft; }
+.c7 { -cat: -c7; -cat-soft: -c7-soft; }
+.punto.error, .insignia.error { -cat: -mal; }
+
+/* ---------- Retícula ---------- */
+
+.reticula, .horario {
+    -fx-background-color: -sheet;
+    -fx-background-radius: 15 0 0 0;
+}
+
+.columna {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+    -fx-background-radius: 99;
+}
+
+.columna.actual {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent-text;
+}
+
+.materia {
+    -tinta: -text-muted;
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-strong;
+    -fx-border-radius: 10;
+    -fx-padding: 7 10 6 10;
+    -fx-cursor: hand;
+}
+
+.materia .nombre {
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
-/* Un color por semestre de la ruta (p1 = el siguiente); rojo si rompe alguna regla. */
-.ruta-semestre, .insignia {
-    -fx-font-weight: bold;
-    -fx-text-fill: white;
-    -fx-background-radius: 99;
-    -fx-background-color: #64748B;
-}
-
-.ruta-semestre {
-    -fx-font-size: 11px;
-    -fx-padding: 2 8;
-    -fx-cursor: hand;
-}
-
-.insignia {
-    -fx-font-size: 11px;
-    -fx-border-color: white;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 99;
-}
-
-.p1 { -fx-background-color: #4F46E5; }
-.p2 { -fx-background-color: #0284C7; }
-.p3 { -fx-background-color: #D97706; }
-.p4 { -fx-background-color: #9333EA; }
-.p5 { -fx-background-color: #0D9488; }
-.p6 { -fx-background-color: #64748B; }
-.ruta-semestre.error, .insignia.error { -fx-background-color: -danger; }
-
-/* ---------- Retícula ---------- */
-
-.semestre {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -text-faint;
-}
-
-.materia {
-    -fx-background-color: -surface;
-    -fx-background-radius: 10;
-    -fx-border-color: -border;
-    -fx-border-radius: 10;
-    -fx-border-width: 1.2;
-    -fx-padding: 7 9 6 9;
-    -fx-cursor: hand;
-}
-
-.materia:hover {
-    -fx-border-color: -accent;
-}
-
-.materia .nombre {
-    -fx-font-size: 11.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -text;
-}
-
 .materia .detalle {
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
     -fx-text-fill: -text-muted;
+    -fx-graphic-text-gap: 4;
+}
+
+.materia .dato {
+    -fx-text-fill: -tinta;
+}
+
+.materia .icono {
+    -fx-stroke-width: 2.8;
 }
 
 .materia.aprobada {
-    -fx-background-color: -success-soft;
-    -fx-border-color: #A7E8BD;
-}
-
-.materia.aprobada .dato {
-    -fx-text-fill: -success;
-    -fx-font-weight: bold;
+    -tinta: -ok;
+    -fx-background-color: -ok-soft;
+    -fx-border-color: -ok-border;
 }
 
 .materia.cursando {
-    -fx-background-color: -accent-soft;
-    -fx-border-color: -accent;
+    -tinta: -curso;
+    -fx-background-color: -curso-soft;
+    -fx-border-color: -curso;
 }
 
 .materia.reprobada {
-    -fx-background-color: -danger-soft;
-    -fx-border-color: #FCA5A5;
+    -tinta: -mal;
+    -fx-background-color: -mal-soft;
+    -fx-border-color: -mal-border;
 }
 
-.materia.reprobada .dato, .materia.cursando .dato {
+.materia.aprobada .dato, .materia.cursando .dato, .materia.reprobada .dato {
     -fx-font-weight: bold;
 }
 
-.materia.reprobada .dato {
-    -fx-text-fill: -danger;
-}
-
 .materia.bloqueada {
-    -fx-background-color: -bg;
+    -tinta: -text-faint;
+    -fx-background-color: transparent;
+    -fx-border-color: -border;
 }
 
 .materia.bloqueada .nombre, .materia.bloqueada .detalle {
@@ -484,19 +756,26 @@
     -fx-border-style: segments(5, 4);
 }
 
+.materia:hover {
+    -fx-border-color: -accent;
+}
+
+.leyenda {
+    -fx-alignment: center-left;
+}
+
+.leyenda .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+    -fx-graphic-text-gap: 7;
+}
+
 .materia.muestra {
     -fx-padding: 0;
     -fx-min-width: 14;
     -fx-min-height: 14;
-    -fx-max-width: 14;
-    -fx-max-height: 14;
     -fx-background-radius: 4;
     -fx-border-radius: 4;
-}
-
-.leyenda {
-    -fx-font-size: 11px;
-    -fx-text-fill: -text-muted;
 }
 
 .flecha {
@@ -520,51 +799,87 @@
     -fx-fill: -accent;
 }
 
+/* La lámina del menú: la misma retícula sin textos, en tonos del color de la sección. */
+.lamina {
+    -fx-background-color: -hero;
+}
+
+.reticula.mapa {
+    -fx-background-color: transparent;
+}
+
+.mapa .label {
+    visibility: hidden;
+}
+
+.mapa .materia, .mapa .materia.bloqueada {
+    -fx-background-color: derive(-hero, 5%);
+    -fx-border-color: derive(-hero, 22%);
+}
+
+.mapa .materia.disponible, .mapa .materia.reprobada {
+    -fx-background-color: derive(-hero, 10%);
+    -fx-border-color: derive(-hero, 55%);
+}
+
+.mapa .materia.aprobada {
+    -fx-background-color: derive(-hero, 32%);
+    -fx-border-color: transparent;
+}
+
+.mapa .materia.cursando {
+    -fx-background-color: derive(-hero, 88%);
+    -fx-border-color: transparent;
+}
+
+.mapa .flecha {
+    -fx-stroke: derive(-hero, 42%);
+}
+
+.mapa .punta {
+    -fx-fill: derive(-hero, 42%);
+}
+
 /* ---------- Panel de la materia ---------- */
 
 .panel {
     -fx-background-color: -surface;
-    -fx-background-radius: 12;
+    -fx-background-radius: 14;
     -fx-border-color: -border;
-    -fx-border-radius: 12;
-    -fx-padding: 14 16 16 16;
-    -fx-spacing: 12;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 20, 0, 0, 6);
+    -fx-border-radius: 14;
+    -fx-padding: 16 18 18 18;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, -shadow, 28, 0, 0, 8);
 }
 
 .panel-titulo {
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
 }
 
-.panel-sub {
-    -fx-font-size: 12px;
-    -fx-text-fill: -text-muted;
-}
-
-.panel-nota {
-    -fx-font-size: 12px;
+.panel-sub, .panel-nota {
+    -fx-font-size: 12.5px;
     -fx-text-fill: -text-muted;
 }
 
 .panel-alerta {
-    -fx-font-size: 12px;
-    -fx-text-fill: -danger;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -mal;
+}
+
+.panel .panel-alerta {
+    -fx-background-color: -mal-soft;
+    -fx-background-radius: 8;
+    -fx-padding: 8 11;
 }
 
 .button.cerrar {
-    -fx-padding: 2 8;
-    -fx-text-fill: -text-muted;
-}
-
-.panel .segmented .toggle-button {
-    -fx-padding: 6 4;
-    -fx-font-size: 12.5px;
+    -fx-padding: 4;
 }
 
 .grupo {
-    -fx-background-radius: 8;
-    -fx-padding: 7 10;
+    -fx-background-radius: 9;
+    -fx-padding: 8 10;
     -fx-cursor: hand;
 }
 
@@ -572,52 +887,74 @@
     -fx-background-color: -surface-hover;
 }
 
+.grupo-letra {
+    -fx-alignment: center;
+    -fx-background-color: -track;
+    -fx-background-radius: 8;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+}
+
 .grupo.elegido {
     -fx-background-color: -accent-soft;
 }
 
+.grupo.elegido .grupo-letra {
+    -fx-background-color: -accent;
+    -fx-text-fill: -on-accent;
+}
+
 .grupo-titulo {
-    -fx-font-size: 12.5px;
     -fx-font-weight: bold;
 }
 
 .grupo-detalle {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 12px;
     -fx-text-fill: -text-muted;
 }
 
-.grupo.choca .grupo-titulo, .grupo.choca .grupo-detalle {
-    -fx-text-fill: -text-faint;
+.grupo.choca .grupo-titulo, .grupo.choca .grupo-letra {
+    -fx-text-fill: -text-muted;
+}
+
+.grupo.choca .grupo-detalle {
+    -fx-text-fill: -ojo;
 }
 
 /* ---------- Horario ---------- */
 
-.horario-cabeza {
-    -fx-padding: 14 16 4 16;
+.horario {
+    -fx-padding: 10 20 20 20;
 }
 
-.menu-button.selector {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
+.horario-cabeza {
+    -fx-padding: 0 0 8 0;
+}
+
+.horario-cabeza .menu-button {
     -fx-padding: 5 10;
 }
 
-.semana {
-    -fx-padding: 0;
+.horario-cabeza .menu-button > .label {
+    -fx-font-size: 17px;
 }
 
-.horario {
-    -fx-padding: 0 16 12 8;
+.semana {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
 }
 
 .dia {
-    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -text-muted;
 }
 
 .hora {
-    -fx-font-size: 11px;
+    -fx-font-size: 11.5px;
     -fx-text-fill: -text-faint;
 }
 
@@ -626,45 +963,66 @@
 }
 
 .vacio {
-    -fx-text-fill: -text-faint;
-    -fx-font-size: 14px;
+    -fx-alignment: center;
+    -fx-background-color: -surface;
+    -fx-background-insets: 1 1 1 1;
+    -fx-background-radius: 14;
+    -fx-spacing: 8;
+    -tinta: -text-faint;
+}
+
+.vacio .label {
+    -fx-text-fill: -text-muted;
+}
+
+.vacio .titulo {
+    -fx-text-fill: -text;
 }
 
 .bloque {
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-border-width: 0 0 0 3;
-    -fx-padding: 5 8;
+    -fx-background-color: -cat-soft;
     -fx-cursor: hand;
 }
 
+.bloque .filo {
+    -fx-background-color: -cat;
+    -fx-min-width: 4;
+}
+
+.bloque > VBox {
+    -fx-padding: 6 8 4 9;
+}
+
 .bloque .nombre {
-    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
 .bloque .detalle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+
+.bloque.apretado > VBox {
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 9;
+    -fx-spacing: 0;
+}
+
+.bloque.apretado .nombre {
+    -fx-font-size: 12px;
+}
+
+.bloque.apretado .detalle {
     -fx-font-size: 11px;
 }
 
-/* Un color por materia; sin rojo ni verde, que en la retícula significan reprobada y aprobada. */
-.bloque.c0 { -fx-background-color: #EEF0FF; -fx-border-color: #6366F1; }
-.bloque.c1 { -fx-background-color: #E0F2FE; -fx-border-color: #0EA5E9; }
-.bloque.c2 { -fx-background-color: #FEF3C7; -fx-border-color: #F59E0B; }
-.bloque.c3 { -fx-background-color: #F3E8FF; -fx-border-color: #A855F7; }
-.bloque.c4 { -fx-background-color: #CCFBF1; -fx-border-color: #14B8A6; }
-.bloque.c5 { -fx-background-color: #FFEDD5; -fx-border-color: #F97316; }
-.bloque.c6 { -fx-background-color: #FCE7F3; -fx-border-color: #EC4899; }
-.bloque.c7 { -fx-background-color: #F1F5F9; -fx-border-color: #64748B; }
-
 .sin-grupo {
-    -fx-padding: 10 0 0 52;
     -fx-alignment: center-left;
+    -fx-padding: 14 0 0 4;
 }
 
 .chip {
     -fx-background-radius: 99;
     -fx-border-radius: 99;
-    -fx-padding: 4 12;
-    -fx-font-size: 12px;
+    -fx-padding: 5 14;
 }

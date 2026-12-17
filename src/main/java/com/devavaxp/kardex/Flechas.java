@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 final class Flechas {
 
     /** Tarjeta, pasillos y márgenes, en px sin escalar. */
-    static final double W = 150, H = 84, GX = 46, GY = 30, X0 = 16, Y0 = 52;
+    static final double W = 156, H = 90, GX = 40, GY = 24, X0 = 16, Y0 = 52;
     private static final double CARRIL = 7, DESFASE = 9, HOLGURA = 14;
 
     /** Una flecha: de la materia requisito a la que la necesita, como polilínea de puntos {x, y}. */

@@ -122,7 +122,8 @@ try {
             --main-jar $appJar.Name `
             --main-class com.devavaxp.kardex.KardexApp `
             --dest (Split-Path $image -Parent) `
-            --java-options "-Dfile.encoding=UTF-8"
+            --java-options "-Dfile.encoding=UTF-8" `
+            --java-options "--enable-native-access=ALL-UNNAMED"   # la barra de título oscura (Tema.java)
         if ($LASTEXITCODE -ne 0) { throw "Falló jpackage." }
     }
 

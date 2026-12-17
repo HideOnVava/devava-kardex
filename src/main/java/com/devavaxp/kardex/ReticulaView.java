@@ -11,7 +11,6 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.MoveTo;
 import javafx.scene.shape.Path;
@@ -21,6 +20,7 @@ import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextBoundsType;
 import javafx.scene.transform.Scale;
 import javafx.util.Duration;
 
@@ -72,6 +72,11 @@ final class ReticulaView extends Region {
         lienzo.resizeRelocate((getWidth() - ancho * s) / 2, (getHeight() - alto * s) / 2, ancho, alto);
     }
 
+    /** Ancho entre alto. */
+    double proporcion() {
+        return ancho / alto;
+    }
+
     void refrescar() {
         lienzo.getChildren().clear();
         trazos.clear();
@@ -80,9 +85,10 @@ final class ReticulaView extends Region {
         if (ruta != null) ruta.semestres().forEach(s -> s.materias().forEach(m -> planeadas.put(m.clave(), s.numero())));
         for (int s = 1; s <= semestres; s++) {
             Label l = new Label("Semestre " + s);
-            l.getStyleClass().add("semestre");
+            l.getStyleClass().add("columna");
+            KardexApp.clase(l, "actual", s == kardex.datos.semestre);
             l.setAlignment(Pos.CENTER);
-            colocar(l, Flechas.x(s), 12, Flechas.W, 20);
+            colocar(l, Flechas.x(s) + (Flechas.W - 96) / 2, 11, 96, 24);
         }
         for (Flechas.Flecha f : flechas) {
             List<double[]> p = f.puntos();
@@ -99,7 +105,7 @@ final class ReticulaView extends Region {
     }
 
     /** Tamaño de los nombres en styles.css (.materia .nombre). */
-    private static final double NOMBRE = 11.5;
+    private static final double NOMBRE = 13;
     private static double tamanoMedido;
 
     private void tarjeta(Kardex.Materia m) {
@@ -110,7 +116,7 @@ final class ReticulaView extends Region {
         if (tamano < NOMBRE) nombre.setStyle("-fx-font-size: " + tamano + "px;");
         nombre.setWrapText(true);
         Label clave = new Label(m.clave());
-        Label dato = new Label(dato(m, estado));
+        Label dato = new Label(dato(m, estado), Iconos.de(icono(estado), 12));
         clave.getStyleClass().add("detalle");
         dato.getStyleClass().addAll("detalle", "dato");
         Region hueco = new Region(), relleno = new Region();
@@ -146,12 +152,23 @@ final class ReticulaView extends Region {
     private String dato(Kardex.Materia m, Kardex.Estado estado) {
         if (estado == Kardex.Estado.APROBADA) {
             int cal = kardex.calificacion(m);
-            return cal > 0 ? String.valueOf(cal) : "✓";
+            return cal > 0 ? String.valueOf(cal) : "";
         }
         int veces = kardex.vecesReprobada(m);
         if (veces >= 2) return "Especial";
         if (veces == 1) return "Repetición";
         return m.creditos() + " cr";
+    }
+
+    /** El estado también se reconoce sin ver el color. */
+    private static String icono(Kardex.Estado estado) {
+        return switch (estado) {
+            case APROBADA -> "listo";
+            case CURSANDO -> "reloj";
+            case REPROBADA -> "reiniciar";
+            case BLOQUEADA -> "candado";
+            case DISPONIBLE -> null;
+        };
     }
 
     private String ayuda(Kardex.Materia m, Kardex.Estado estado) {
@@ -173,15 +190,13 @@ final class ReticulaView extends Region {
 
     private void leyenda() {
         HBox fila = new HBox(18);
-        fila.setAlignment(Pos.CENTER_LEFT);
+        fila.getStyleClass().add("leyenda");
         String[][] items = {{"aprobada", "Aprobada"}, {"cursando", "Cursando"}, {"reprobada", "Reprobada"},
                 {"disponible", "Disponible"}, {"bloqueada", "Bloqueada"}, {"disponible optativa", "Optativa"}};
         for (String[] item : items) {
             Region muestra = new Region();
             muestra.getStyleClass().addAll(("materia muestra " + item[0]).split(" "));
-            Label texto = new Label(item[1]);
-            texto.getStyleClass().add("leyenda");
-            fila.getChildren().add(new HBox(6, muestra, texto));
+            fila.getChildren().add(new Label(item[1], muestra));
         }
         colocar(fila, Flechas.X0, alto - 30, ancho - 2 * Flechas.X0, 20);
     }
@@ -238,6 +253,7 @@ final class ReticulaView extends Region {
     private static double tamanoNombre(List<Kardex.Materia> plan) {
         if (tamanoMedido == 0) {
             Text medida = new Text();
+            medida.setBoundsType(TextBoundsType.LOGICAL_VERTICAL_CENTER); // como miden las etiquetas
             double tamano = NOMBRE;
             while (tamano > 9 && !caben(plan, medida, tamano)) tamano -= 0.5;
             tamanoMedido = tamano;
@@ -248,7 +264,7 @@ final class ReticulaView extends Region {
     private static boolean caben(List<Kardex.Materia> plan, Text medida, double tamano) {
         medida.setFont(Font.font("System", FontWeight.BOLD, tamano));
         for (Kardex.Materia m : plan) {
-            double ancho = Flechas.ancho(m.ancho()) - 21;   // sin el relleno ni el borde de la tarjeta
+            double ancho = Flechas.ancho(m.ancho()) - 23;   // sin el relleno ni el borde de la tarjeta
             medida.setWrappingWidth(0);
             for (String palabra : nombre(m).split(" ")) {
                 medida.setText(palabra);
@@ -256,7 +272,7 @@ final class ReticulaView extends Region {
             }
             medida.setText(nombre(m));
             medida.setWrappingWidth(ancho);
-            if (medida.getLayoutBounds().getHeight() > Flechas.H - 29) return false;   // arriba del renglón de la clave
+            if (medida.getLayoutBounds().getHeight() > Flechas.H - 33) return false;   // arriba del renglón de la clave
         }
         return true;
     }
@@ -270,7 +286,7 @@ final class ReticulaView extends Region {
     /** La retícula a doble resolución, sin importar el tamaño de la ventana. */
     WritableImage imagen() {
         SnapshotParameters sp = new SnapshotParameters();
-        sp.setFill(Color.web("#F5F5F7"));
+        sp.setFill(getBackground().getFills().get(0).getFill());
         sp.setTransform(new Scale(2 / escala.getX(), 2 / escala.getY()));
         return lienzo.snapshot(sp, null);
     }

@@ -83,7 +83,7 @@ jdk_modules="$(grep -v '^#' "$script_dir/jdk-modules.txt" | grep -v '^\s*$' | pa
 
 work="$project_dir/target/package"
 image_dir="$work/image"
-if [[ "$os" == "mac" ]]; then image="$image_dir/$app_name.app"; icon="$script_dir/icon.icns"; else image="$image_dir/$app_name"; icon="$script_dir/icon.png"; fi
+if [[ "$os" == "mac" ]]; then image="$image_dir/$app_name.app"; icon="$script_dir/icon.icns"; else image="$image_dir/$app_name"; icon="$project_dir/src/main/resources/com/devavaxp/kardex/icon.png"; fi
 
 cd "$project_dir"
 
